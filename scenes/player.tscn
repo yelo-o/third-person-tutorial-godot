@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://d2wv4c8nboxd7"]
+
+[ext_resource type="PackedScene" uid="uid://bdq6ajic6fjrf" path="res://assets/models/mixamo_base.glb" id="1_3vyb7"]
+
+[sub_resource type="GDScript" id="GDScript_3vyb7"]
+script/source = "extends CharacterBody3D
+
+
+const SPEED = 5.0
+const JUMP_VELOCITY = 4.5
+
+
+func _physics_process(delta: float) -> void:
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	var input_dir := Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")
+	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	if direction:
+		velocity.x = direction.x * SPEED
+		velocity.z = direction.z * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+		velocity.z = move_toward(velocity.z, 0, SPEED)
+
+	move_and_slide()
+"
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g2els"]
+radius = 0.3
+
+[node name="Player" type="CharacterBody3D" unique_id=1443436587]
+script = SubResource("GDScript_3vyb7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=435885116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0015714, 0)
+shape = SubResource("CylinderShape3D_g2els")
+
+[node name="visuals" type="Node3D" parent="." unique_id=1294670321]
+
+[node name="mixamo_base" parent="visuals" unique_id=1848201868 instance=ExtResource("1_3vyb7")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="camera_mount" type="Node3D" parent="." unique_id=145758682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3088168, 0)
+
+[node name="Camera3D" type="Camera3D" parent="camera_mount" unique_id=1094940511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.37791413, 0.6394714, 2.2489479)
